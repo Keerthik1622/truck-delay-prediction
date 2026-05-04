@@ -1,0 +1,63 @@
+data:
+  raw_path: "data/raw/"
+  processed_path: "data/processed/truck_data.parquet"
+  target_column: "delay_flag"
+  test_size: 0.2
+  random_state: 42
+
+databases:
+  mysql:
+    host: "${MYSQL_HOST}"
+    port: 3306
+    user: "${MYSQL_USER}"
+    password: "${MYSQL_PASS}"
+    database: "${MYSQL_DB}"
+    table: "truck_shipments"
+  postgres:
+    host: "${PG_HOST}"
+    port: 5432
+    user: "${PG_USER}"
+    password: "${PG_PASS}"
+    database: "${PG_DB}"
+    table: "route_info"
+    join_key: "shipment_id"
+
+model:
+  algorithms:
+    - name: "RandomForest"
+      params:
+        n_estimators: 200
+        max_depth: 10
+        min_samples_split: 5
+        random_state: 42
+    - name: "XGBoost"
+      params:
+        n_estimators: 300
+        learning_rate: 0.05
+        max_depth: 6
+        use_label_encoder: false
+        eval_metric: "logloss"
+        random_state: 42
+    - name: "LightGBM"
+      params:
+        n_estimators: 300
+        learning_rate: 0.05
+        max_depth: 6
+        random_state: 42
+  cv_folds: 5
+  scoring: "f1"
+  output_path: "outputs/model.pkl"
+  feature_cols_path: "outputs/feature_cols.json"
+
+mlflow:
+  experiment_name: "truck_delay_prediction"
+  tracking_uri: "mlruns"
+
+flask:
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
+
+logging:
+  level: "INFO"
+  log_file: "logs/pipeline.log"
