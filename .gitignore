@@ -6,3 +6,12 @@ outputs/
 mlruns/
 *.pkl
 *.csv
+
+.idea/
+.vscode/
+.lightning_studio/
+.cursor-server
+.windsurf-server
+
+data/
+*.zip
